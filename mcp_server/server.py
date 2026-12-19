@@ -1,3 +1,4 @@
+
 from mcp.server.fastmcp import FastMCP
 
 from core.market_data import (
@@ -16,16 +17,49 @@ from core.indicators import get_latest_indicators
 
 mcp = FastMCP("QuantLens")
 
+
 VALID_PERIODS = {
-    "1mo", "3mo", "6mo",
-    "1y", "2y", "5y"
+    "1mo",
+    "3mo",
+    "6mo",
+    "1y",
+    "2y",
+    "5y"
 }
 
 
 def validate_period(period: str) -> str:
-    """Validate the requested historical period."""
+    """Normalize and validate historical periods."""
+
+    period = " ".join(period.strip().lower().split())
+
+    aliases = {
+        "1m": "1mo",
+        "3m": "3mo",
+        "6m": "6mo",
+
+        "1 month": "1mo",
+        "1 months": "1mo",
+        "3 months": "3mo",
+        "6 months": "6mo",
+
+        "1 bulan": "1mo",
+        "3 bulan": "3mo",
+        "6 bulan": "6mo",
+
+        "1 year": "1y",
+        "2 years": "2y",
+        "5 years": "5y",
+
+        "1 tahun": "1y",
+        "2 tahun": "2y",
+        "5 tahun": "5y"
+    }
+
+    period = aliases.get(period, period)
 
     if period not in VALID_PERIODS:
+
         raise ValueError(
             "Invalid period. Use 1mo, 3mo, 6mo, "
             "1y, 2y, or 5y."
@@ -48,9 +82,16 @@ def get_stock_price(ticker: str) -> dict:
     """
     Get the latest available daily stock price
     for an Indonesian stock.
+
+    ticker: Indonesian stock ticker, such as BBCA,
+    BBRI, BMRI, or TLKM.
+
+    Returns the latest available historical daily
+    market data, not guaranteed real-time prices.
     """
 
     try:
+
         data = get_stock_history(
             ticker,
             period="1mo"
@@ -74,6 +115,7 @@ def get_stock_price(ticker: str) -> dict:
         }
 
     except Exception as error:
+
         return error_response(error)
 
 
@@ -85,10 +127,22 @@ def get_stock_performance(
     """
     Analyze historical stock price performance,
     including daily and period returns.
+
+    ticker: Indonesian stock ticker, such as BBCA.
+
+    period: Use 1mo, 3mo, 6mo, 1y, 2y, or 5y.
+    Use 6mo for six months.
+
+    Daily return compares the latest close with
+    the previous trading session.
+
+    Period return compares the latest close with
+    the first closing price in the selected period.
     """
 
     try:
-        validate_period(period)
+
+        period = validate_period(period)
 
         data = get_stock_history(
             ticker,
@@ -111,6 +165,7 @@ def get_stock_performance(
         }
 
     except Exception as error:
+
         return error_response(error)
 
 
@@ -122,10 +177,22 @@ def get_stock_risk(
     """
     Calculate historical annualized volatility
     and maximum drawdown.
+
+    ticker: Indonesian stock ticker, such as TLKM.
+
+    period: Use 1mo, 3mo, 6mo, 1y, 2y, or 5y.
+    Use 6mo for six months.
+
+    Annualized volatility is calculated from
+    historical daily price returns.
+
+    Maximum drawdown measures the largest
+    historical peak-to-trough price decline.
     """
 
     try:
-        validate_period(period)
+
+        period = validate_period(period)
 
         data = get_stock_history(
             ticker,
@@ -150,6 +217,7 @@ def get_stock_risk(
         }
 
     except Exception as error:
+
         return error_response(error)
 
 
@@ -159,12 +227,23 @@ def get_stock_indicators(
     period: str = "6mo"
 ) -> dict:
     """
-    Calculate SMA, EMA, RSI, MACD,
+    Calculate technical indicators including
+    SMA 20, SMA 50, EMA 20, RSI 14, MACD,
     and average trading volume.
+
+    ticker: Indonesian stock ticker, such as BBCA.
+
+    period: Use 1mo, 3mo, 6mo, 1y, 2y, or 5y.
+    Prefer at least 6mo when calculating
+    all technical indicators.
+
+    Indicators may be null when historical
+    data is insufficient.
     """
 
     try:
-        validate_period(period)
+
+        period = validate_period(period)
 
         data = get_stock_history(
             ticker,
@@ -183,6 +262,7 @@ def get_stock_indicators(
         }
 
     except Exception as error:
+
         return error_response(error)
 
 
@@ -196,10 +276,33 @@ def compare_stocks(
     Compare historical performance, risk,
     and technical indicators of two
     Indonesian stocks.
+
+    ticker1: First Indonesian stock ticker.
+
+    ticker2: Second Indonesian stock ticker.
+
+    period: Use 1mo, 3mo, 6mo, 1y, 2y, or 5y.
+    Use 6mo for six months.
+
+    Compare stocks using returns, historical
+    risk metrics, and relevant indicators.
+
+    Absolute share prices alone do not indicate
+    which company has better performance.
     """
 
     try:
-        validate_period(period)
+
+        period = validate_period(period)
+
+        symbol1 = normalize_ticker(ticker1)
+        symbol2 = normalize_ticker(ticker2)
+
+        if symbol1 == symbol2:
+
+            raise ValueError(
+                "Please provide two different stocks."
+            )
 
         results = {}
 
@@ -238,8 +341,10 @@ def compare_stocks(
         }
 
     except Exception as error:
+
         return error_response(error)
 
 
 if __name__ == "__main__":
+
     mcp.run(transport="stdio")

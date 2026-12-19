@@ -1,3 +1,4 @@
+
 import os
 
 from dotenv import load_dotenv
@@ -41,7 +42,8 @@ class QuantLensLLMClient:
         parameters = {
             "model": self.model,
             "messages": messages,
-            "options": options
+            "options": options,
+            "think": False
         }
 
         if tools:
@@ -58,6 +60,7 @@ def main():
 
     print(f"Model: {llm.model}")
     print(f"Host: {llm.host}")
+    print("Thinking Mode: OFF")
 
     response = llm.chat([
         {
