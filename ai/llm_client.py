@@ -2,7 +2,7 @@
 import os
 
 from dotenv import load_dotenv
-from ollama import Client
+from ollama import Client, ResponseError
 
 
 load_dotenv()
@@ -49,7 +49,14 @@ class QuantLensLLMClient:
         if tools:
             parameters["tools"] = tools
 
-        return self.client.chat(**parameters)
+        try:
+            return self.client.chat(**parameters)
+        except ResponseError as error:
+            if "CUDA error: shared object initialization failed" not in str(error):
+                raise
+            # Retry this request on CPU without changing the local Ollama service.
+            parameters["options"] = {**options, "num_gpu": 0}
+            return self.client.chat(**parameters)
 
 
 def main():

@@ -7,6 +7,40 @@ from ai.prompts import SYSTEM_PROMPT
 from mcp_client.client import QuantLensMCPClient
 
 
+def recent_history(history: list, character_limit: int = 2400) -> list:
+    """Keep recent turns and the latest successful scope, even after trimming."""
+    scope = None
+    turns = []
+    for message in reversed(history):
+        if not scope:
+            for item in reversed(message.get("tool_trace", [])):
+                result = item.get("result")
+                if not isinstance(result, dict) or result.get("status") != "success":
+                    continue
+                tickers = list(result.get("comparison", {}))
+                if result.get("ticker"):
+                    tickers = [result["ticker"]]
+                if tickers:
+                    scope = {"tickers": tickers, "period": result.get("period")}
+                    break
+        content = message["content"]
+        character_limit -= len(content)
+        if character_limit >= 0:
+            turns.append({"role": message["role"], "content": content})
+        elif scope:
+            break
+
+    if turns and turns[-1]["role"] == "assistant":
+        turns.pop()
+    messages = []
+    if scope:
+        messages.append({
+            "role": "system",
+            "content": "Last successful research scope for follow-ups: " + json.dumps(scope)
+        })
+    return messages + list(reversed(turns))
+
+
 class QuantLensAssistant:
     """Main AI orchestration layer for QuantLens."""
 
@@ -18,10 +52,11 @@ class QuantLensAssistant:
         self.tools = []
         self.tool_trace = []
 
-    async def initialize(self):
+    async def initialize(self, session=None):
         """Discover MCP tools and convert their schemas."""
 
-        mcp_tools = await self.mcp.list_tools()
+        client = session or self.mcp
+        mcp_tools = await client.list_tools()
 
         self.tools = [
             {
@@ -44,11 +79,18 @@ class QuantLensAssistant:
         self.tool_trace = []
 
         if not question.strip():
-            return "Please enter a valid question."
+            return "Masukkan pertanyaan tentang saham."
 
-        if not self.tools:
-            await self.initialize()
+        messages = recent_history(history or [])
+        try:
+            async with self.mcp.session() as session:
+                if not self.tools:
+                    await self.initialize(session)
+                return await self._answer(question, messages, session)
+        except Exception:
+            return "Layanan data saham (MCP) gagal terhubung. Coba lagi."
 
+    async def _answer(self, question, history, session):
         messages = [
             {
                 "role": "system",
@@ -73,11 +115,17 @@ class QuantLensAssistant:
 
         for _ in range(max_iterations):
 
-            response = await asyncio.to_thread(
-                self.llm.chat,
-                messages,
-                self.tools
-            )
+            try:
+                response = await asyncio.to_thread(
+                    self.llm.chat,
+                    messages,
+                    self.tools
+                )
+            except Exception:
+                return (
+                    "Model gagal menyusun jawaban. Periksa layanan Ollama "
+                    "dan pastikan model yang dipilih tersedia."
+                )
 
             message = response.message
 
@@ -91,7 +139,7 @@ class QuantLensAssistant:
 
                 return (
                     message.content
-                    or "No response was generated."
+                    or "Model tidak memberikan jawaban. Coba lagi."
                 )
 
             for tool_call in tool_calls:
@@ -109,7 +157,7 @@ class QuantLensAssistant:
                             "Unknown or unauthorized tool."
                         )
 
-                    result = await self.mcp.call_tool(
+                    result = await session.call_tool(
                         tool_name,
                         arguments
                     )
@@ -138,8 +186,7 @@ class QuantLensAssistant:
                 })
 
         return (
-            "The analysis could not be completed "
-            "within the allowed tool-calling limit."
+            "Batas pengambilan data tercapai. Coba ajukan pertanyaan yang lebih spesifik."
         )
 
 

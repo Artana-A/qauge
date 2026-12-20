@@ -1,4 +1,6 @@
 
+import math
+
 from mcp.server.fastmcp import FastMCP
 
 from core.market_data import (
@@ -9,7 +11,8 @@ from core.market_data import (
 from core.analytics import (
     get_price_summary,
     calculate_volatility,
-    calculate_max_drawdown
+    calculate_max_drawdown,
+    valid_price_history
 )
 
 from core.indicators import get_latest_indicators
@@ -77,6 +80,10 @@ def error_response(error: Exception) -> dict:
     }
 
 
+def load_history(ticker: str, period: str):
+    return valid_price_history(get_stock_history(ticker, period=period))
+
+
 @mcp.tool()
 def get_stock_price(ticker: str) -> dict:
     """
@@ -92,12 +99,19 @@ def get_stock_price(ticker: str) -> dict:
 
     try:
 
-        data = get_stock_history(
-            ticker,
-            period="1mo"
-        )
-
+        data = load_history(ticker, "1mo")
         latest = data.iloc[-1]
+        prices = {
+            key.lower(): float(latest[key])
+            for key in ("Open", "High", "Low", "Close")
+        }
+        if not all(math.isfinite(value) and value > 0 for value in prices.values()):
+            raise ValueError("Invalid daily prices.")
+        if min(prices.values()) != prices["low"] or max(prices.values()) != prices["high"]:
+            raise ValueError("Daily prices are outside the reported range.")
+        volume = float(latest["Volume"])
+        if not volume.is_integer() or volume < 0:
+            raise ValueError("Invalid daily trading volume.")
 
         return {
             "status": "success",
@@ -106,11 +120,8 @@ def get_stock_price(ticker: str) -> dict:
             "date": data.index[-1].strftime(
                 "%Y-%m-%d"
             ),
-            "open": float(latest["Open"]),
-            "high": float(latest["High"]),
-            "low": float(latest["Low"]),
-            "close": float(latest["Close"]),
-            "volume": int(latest["Volume"]),
+            **prices,
+            "volume": int(volume),
             "source": "Yahoo Finance"
         }
 
@@ -144,10 +155,7 @@ def get_stock_performance(
 
         period = validate_period(period)
 
-        data = get_stock_history(
-            ticker,
-            period=period
-        )
+        data = load_history(ticker, period)
 
         return {
             "status": "success",
@@ -194,10 +202,7 @@ def get_stock_risk(
 
         period = validate_period(period)
 
-        data = get_stock_history(
-            ticker,
-            period=period
-        )
+        data = load_history(ticker, period)
 
         return {
             "status": "success",
@@ -245,10 +250,7 @@ def get_stock_indicators(
 
         period = validate_period(period)
 
-        data = get_stock_history(
-            ticker,
-            period=period
-        )
+        data = load_history(ticker, period)
 
         return {
             "status": "success",
@@ -310,10 +312,7 @@ def compare_stocks(
 
             symbol = normalize_ticker(ticker)
 
-            data = get_stock_history(
-                ticker,
-                period=period
-            )
+            data = load_history(ticker, period)
 
             results[symbol] = {
                 "start_date": data.index[0].strftime(

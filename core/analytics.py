@@ -3,8 +3,8 @@ import numpy as np
 import pandas as pd
 
 
-def get_valid_close(data: pd.DataFrame) -> pd.Series:
-    """Validate and return closing prices."""
+def valid_price_history(data: pd.DataFrame) -> pd.DataFrame:
+    """Keep prices, dates and other columns aligned for all consumers."""
 
     if data.empty or "Close" not in data.columns:
 
@@ -12,10 +12,10 @@ def get_valid_close(data: pd.DataFrame) -> pd.Series:
             "Valid stock price data is required."
         )
 
-    close = pd.to_numeric(
-        data["Close"],
-        errors="coerce"
-    ).sort_index().dropna()
+    history = data.sort_index().copy()
+    history["Close"] = pd.to_numeric(history["Close"], errors="coerce")
+    history = history.dropna(subset=["Close"])
+    close = history["Close"]
 
     if close.empty:
 
@@ -35,7 +35,11 @@ def get_valid_close(data: pd.DataFrame) -> pd.Series:
             "Closing prices must be greater than zero."
         )
 
-    return close
+    return history
+
+
+def get_valid_close(data: pd.DataFrame) -> pd.Series:
+    return valid_price_history(data)["Close"]
 
 
 def get_price_summary(data: pd.DataFrame) -> dict:
