@@ -175,7 +175,7 @@ if __name__ == "__main__":
     )
 
     print(
-        "\nQuantLens Financial Analytics\n"
+        "\nQauge Financial Analytics\n"
     )
 
     summary = get_price_summary(data)

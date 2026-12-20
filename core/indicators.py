@@ -163,7 +163,7 @@ if __name__ == "__main__":
 
     indicators = get_latest_indicators(data)
 
-    print("\nQuantLens Technical Indicators\n")
+    print("\nQauge Technical Indicators\n")
 
     for key, value in indicators.items():
         print(f"{key}: {value}")

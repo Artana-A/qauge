@@ -51,7 +51,7 @@ if __name__ == "__main__":
     try:
         data = get_stock_history("BBCA", "1mo")
 
-        print("\nQuantLens Market Data\n")
+        print("\nQauge Market Data\n")
         print(data.tail())
 
         print("\nTotal trading days:", len(data))

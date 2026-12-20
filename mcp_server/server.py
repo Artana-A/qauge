@@ -18,7 +18,7 @@ from core.analytics import (
 from core.indicators import get_latest_indicators
 
 
-mcp = FastMCP("QuantLens")
+mcp = FastMCP("Qauge")
 
 
 VALID_PERIODS = {

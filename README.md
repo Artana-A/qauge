@@ -1,4 +1,4 @@
-# QuantLens
+# ![Logo Qauge](qauge.svg) Qauge
 
 Aplikasi Streamlit untuk meneliti saham Bursa Efek Indonesia. Model lokal di Ollama memakai lima alat MCP untuk mengambil harga harian dari Yahoo Finance, menghitung kinerja, risiko dan indikator teknikal, serta membandingkan dua saham.
 
@@ -42,19 +42,19 @@ Pilih **Detail pengambilan data** untuk memeriksa parameter dan hasil alat. **Ri
 
 Ketik pertanyaan di kolom pencarian atau pilih salah satu contoh riset untuk memulai.
 
-![Halaman utama QuantLens dengan contoh riset harga, kinerja, risiko, dan perbandingan saham](docs/screenshots/halaman-utama.png)
+![Halaman utama Qauge dengan contoh riset harga, kinerja, risiko, dan perbandingan saham](docs/screenshots/halaman-utama.png)
 
 ### Harga penutupan BBCA
 
 Untuk melihat ringkasan perdagangan BBCA, minta harga pembukaan, harga tertinggi dan terendah, harga penutupan, serta volume transaksi. Tanggal di bawah harga penutupan menunjukkan hari perdagangan yang menjadi acuan jawaban.
 
-![Harga penutupan BBCA dan tabel harga harian serta volume transaksi pada 18 Desember 2026](docs/screenshots/harga-bbca.png)
+![Ringkasan harga harian dan volume transaksi BBCA pada 18 Desember 2026](docs/screenshots/harga-bbca.png)
 
 ### Perbandingan BBCA dan BMRI
 
 Gunakan `compare_stocks` untuk membandingkan kinerja BBCA dan BMRI selama enam bulan. Periksa tanggal awal dan akhir pada baris **Periode data** sebelum membandingkan imbal hasil, volatilitas tahunan, dan penurunan maksimum.
 
-![Tabel perbandingan kinerja dan risiko BBCA dan BMRI selama enam bulan serta ringkasan imbal hasil](docs/screenshots/perbandingan-bbca-bmri.png)
+![Tabel perbandingan kinerja dan risiko BBCA dan BMRI selama enam bulan beserta sumber data](docs/screenshots/perbandingan-bbca-bmri.png)
 
 ### Detail pemanggilan alat MCP
 
@@ -79,7 +79,7 @@ Jalankan `python -m pytest -v` untuk melihat nama dan hasil setiap kasus uji.
 
 ### Diagnosis layanan
 
-Jika Ollama melaporkan `CUDA error: shared object initialization failed`, QuantLens mencoba kembali satu kali dengan CPU untuk permintaan tersebut. Proses ini bisa memakan waktu lebih lama. Jika jawaban model gagal, hasil alat yang sudah selesai tetap tersedia di **Detail pengambilan data**.
+Jika Ollama melaporkan `CUDA error: shared object initialization failed`, Qauge mencoba kembali satu kali dengan CPU untuk permintaan tersebut. Proses ini bisa memakan waktu lebih lama. Jika jawaban model gagal, hasil alat yang sudah selesai tetap tersedia di **Detail pengambilan data**.
 
 Jalankan perintah berikut dari direktori proyek dalam lingkungan Python yang sudah diaktifkan.
 

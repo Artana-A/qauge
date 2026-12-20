@@ -8,7 +8,7 @@ from ollama import Client, ResponseError
 load_dotenv()
 
 
-class QuantLensLLMClient:
+class QaugeLLMClient:
     """Client for communicating with the local Ollama API."""
 
     def __init__(self):
@@ -61,9 +61,9 @@ class QuantLensLLMClient:
 
 def main():
 
-    llm = QuantLensLLMClient()
+    llm = QaugeLLMClient()
 
-    print("\nQuantLens LLM Connection Test\n")
+    print("\nQauge LLM Connection Test\n")
 
     print(f"Model: {llm.model}")
     print(f"Host: {llm.host}")
@@ -73,7 +73,7 @@ def main():
         {
             "role": "system",
             "content": (
-                "You are QuantLens, "
+                "You are Qauge, "
                 "a financial research assistant "
                 "for Indonesian stocks."
             )

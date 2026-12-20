@@ -5,10 +5,10 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from ai.assistant import QuantLensAssistant
+from ai.assistant import QaugeAssistant
 
 
-ICON = Path(__file__).with_name("quantlens.svg")
+ICON = Path(__file__).with_name("qauge.svg")
 SUGGESTIONS = {
     "**BBCA** · Harga terakhir": "Berapa harga saham BBCA terakhir?",
     "**BBRI** · Kinerja 6 bulan": "Analisis kinerja BBRI selama 6 bulan.",
@@ -79,7 +79,7 @@ def render_answer(message):
 
 
 st.set_page_config(
-    page_title="QuantLens",
+    page_title="Qauge",
     page_icon=ICON,
     layout="centered",
     initial_sidebar_state="expanded",
@@ -88,7 +88,7 @@ st.set_page_config(
 if "messages" not in st.session_state:
     st.session_state.messages = []
 if "assistant" not in st.session_state:
-    st.session_state.assistant = QuantLensAssistant()
+    st.session_state.assistant = QaugeAssistant()
 
 assistant = st.session_state.assistant
 messages = st.session_state.messages
@@ -96,7 +96,7 @@ messages = st.session_state.messages
 with st.sidebar:
     with st.container(horizontal=True, vertical_alignment="center"):
         st.image(str(ICON), width=32)
-        st.subheader("QuantLens")
+        st.subheader("Qauge")
     if st.button("Riset baru", width="stretch", type="primary"):
         messages.clear()
         assistant.tool_trace = []
@@ -108,7 +108,7 @@ with st.sidebar:
         st.write(f"Model · {assistant.llm.model}")
         st.write("Layanan model · Ollama")
         st.write("Protokol data · MCP")
-        st.caption("QuantLens v0.1.0 · AI Systems Capstone")
+        st.caption("Qauge v0.1.0 · AI Systems Capstone")
     st.caption(
         "Untuk riset, bukan rekomendasi investasi. "
         "Kinerja historis tidak menjamin hasil di masa depan."

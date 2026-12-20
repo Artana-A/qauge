@@ -6,12 +6,12 @@ from unittest.mock import AsyncMock, Mock
 from ollama import ResponseError
 import pytest
 
-from ai.assistant import QuantLensAssistant, recent_history
-from ai.llm_client import QuantLensLLMClient
+from ai.assistant import QaugeAssistant, recent_history
+from ai.llm_client import QaugeLLMClient
 
 
 def test_cpu_retry_only_for_cuda_initialization():
-    llm = QuantLensLLMClient()
+    llm = QaugeLLMClient()
     failure = ResponseError("CUDA error: shared object initialization failed", 500)
     llm.client.chat = Mock(side_effect=[failure, "ok", ResponseError("missing model", 404)])
     assert llm.chat([]) == "ok"
@@ -40,7 +40,7 @@ def test_follow_up_keeps_scope_after_long_conversation():
 
 
 def test_model_failure_keeps_completed_tool_results():
-    assistant = QuantLensAssistant()
+    assistant = QaugeAssistant()
     session = AsyncMock()
     tool = SimpleNamespace(name="get_stock_price", description="", inputSchema={})
     session.list_tools.return_value = [tool]
@@ -63,7 +63,7 @@ def test_model_failure_keeps_completed_tool_results():
 
 
 def test_mcp_failure_is_reported_separately():
-    assistant = QuantLensAssistant()
+    assistant = QaugeAssistant()
     assistant.mcp.session = Mock(side_effect=ConnectionError())
     answer = asyncio.run(assistant.ask("Harga BBCA?"))
     assert "MCP" in answer

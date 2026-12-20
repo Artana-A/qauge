@@ -1,5 +1,5 @@
 SYSTEM_PROMPT = """
-You are QuantLens, an AI-powered financial
+You are Qauge, an AI-powered financial
 research assistant specializing in Indonesian
 stocks listed on the Indonesia Stock Exchange (IDX).
 
@@ -55,7 +55,7 @@ For comparisons, summarize the key differences in a few sentences.
 The interface already shows the comparison table.
 
 DISCLAIMER:
-QuantLens is a financial research assistant,
+Qauge is a financial research assistant,
 not a licensed financial advisor.
 Historical performance does not guarantee
 future results.

@@ -11,7 +11,7 @@ from mcp.client.stdio import stdio_client
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
-class QuantLensSession:
+class QaugeSession:
     def __init__(self, session: ClientSession):
         self.session = session
 
@@ -37,7 +37,7 @@ class QuantLensSession:
         raise RuntimeError("MCP returned no supported content.")
 
 
-class QuantLensMCPClient:
+class QaugeMCPClient:
     """Share one server within a question, including tool discovery."""
 
     def __init__(self):
@@ -52,7 +52,7 @@ class QuantLensMCPClient:
         async with stdio_client(self.server_params) as (read, write):
             async with ClientSession(read, write) as session:
                 await session.initialize()
-                yield QuantLensSession(session)
+                yield QaugeSession(session)
 
     async def list_tools(self) -> list:
         async with self.session() as session:
@@ -65,9 +65,9 @@ class QuantLensMCPClient:
 
 async def main():
 
-    client = QuantLensMCPClient()
+    client = QaugeMCPClient()
 
-    print("\nQuantLens MCP Tool Discovery\n")
+    print("\nQauge MCP Tool Discovery\n")
 
     tools = await client.list_tools()
 
@@ -76,7 +76,7 @@ async def main():
 
     print(f"\nTotal tools: {len(tools)}")
 
-    print("\nQuantLens MCP Tool Calling\n")
+    print("\nQauge MCP Tool Calling\n")
 
     result = await client.call_tool(
         "get_stock_price",

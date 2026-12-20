@@ -1,10 +1,10 @@
 import asyncio
 import json
 
-from ai.llm_client import QuantLensLLMClient
+from ai.llm_client import QaugeLLMClient
 from ai.prompts import SYSTEM_PROMPT
 
-from mcp_client.client import QuantLensMCPClient
+from mcp_client.client import QaugeMCPClient
 
 
 def recent_history(history: list, character_limit: int = 2400) -> list:
@@ -41,13 +41,13 @@ def recent_history(history: list, character_limit: int = 2400) -> list:
     return messages + list(reversed(turns))
 
 
-class QuantLensAssistant:
-    """Main AI orchestration layer for QuantLens."""
+class QaugeAssistant:
+    """Main AI orchestration layer for Qauge."""
 
     def __init__(self):
 
-        self.llm = QuantLensLLMClient()
-        self.mcp = QuantLensMCPClient()
+        self.llm = QaugeLLMClient()
+        self.mcp = QaugeMCPClient()
 
         self.tools = []
         self.tool_trace = []
@@ -192,11 +192,11 @@ class QuantLensAssistant:
 
 async def main():
 
-    assistant = QuantLensAssistant()
+    assistant = QaugeAssistant()
 
     await assistant.initialize()
 
-    print("\nQuantLens AI Assistant\n")
+    print("\nQauge AI Assistant\n")
 
     print(f"Model: {assistant.llm.model}")
     print(f"Available tools: {len(assistant.tools)}")
