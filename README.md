@@ -1,4 +1,4 @@
-# ![Logo Qauge](qauge.svg) Qauge
+# Qauge
 
 Aplikasi Streamlit untuk meneliti saham Bursa Efek Indonesia. Model lokal di Ollama memakai lima alat MCP untuk mengambil harga harian dari Yahoo Finance, menghitung kinerja, risiko dan indikator teknikal, serta membandingkan dua saham.
 
